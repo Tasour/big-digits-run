@@ -1,0 +1,9 @@
+# Signing keys — never version them
+*.der
+*.pem
+*.bak
+
+# Build output
+bin/
+
+.DS_Store
