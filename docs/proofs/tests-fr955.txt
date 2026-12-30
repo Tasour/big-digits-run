@@ -1,0 +1,12 @@
+$ monkeyc -d fr955 -f monkey.jungle -y developer_key.der -o bin/big-digits-run-fr955.prg -r
+BUILD SUCCESSFUL
+
+$ monkeyc -d fr955 -f monkey.jungle -y developer_key.der -o bin/tests.prg --unit-test
+BUILD SUCCESSFUL
+
+testPaceFormat                      PASS
+testPaceSeconds                     PASS
+testClockAndDistance                PASS
+testPaceSmoother                    PASS
+Ran 4 tests
+PASSED (passed=4, failed=0, errors=0)
