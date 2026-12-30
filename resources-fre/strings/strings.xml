@@ -1,4 +1,5 @@
 <strings>
+    <string id="AppName">Big Digits Run</string>
     <string id="TimeLabel">TEMPS</string>
     <string id="DistLabel">DIST</string>
     <string id="HrLabel">FC</string>

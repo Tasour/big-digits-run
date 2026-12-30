@@ -24,27 +24,39 @@ class BigDigitsRunField extends WatchUi.DataField {
     hidden var _hrLabel as String;
     hidden var _cadLabel as String;
 
+    hidden function loadLabel(id as ResourceId, fallback as String) as String {
+        var s = WatchUi.loadResource(id);
+        return s instanceof String ? s as String : fallback;
+    }
+
     function initialize() {
         DataField.initialize();
         _smoother = new PaceSmoother(SMOOTH_WINDOW_SEC);
-        _timeLabel = WatchUi.loadResource(Rez.Strings.TimeLabel) as String;
-        _distLabel = WatchUi.loadResource(Rez.Strings.DistLabel) as String;
-        _hrLabel = WatchUi.loadResource(Rez.Strings.HrLabel) as String;
-        _cadLabel = WatchUi.loadResource(Rez.Strings.CadLabel) as String;
+        _timeLabel = loadLabel(Rez.Strings.TimeLabel, "TEMPS");
+        _distLabel = loadLabel(Rez.Strings.DistLabel, "DIST");
+        _hrLabel = loadLabel(Rez.Strings.HrLabel, "FC");
+        _cadLabel = loadLabel(Rez.Strings.CadLabel, "CAD");
     }
 
     function compute(info as Activity.Info) as Void {
         var settings = System.getDeviceSettings();
-        _paceMetric = settings.paceUnits == System.UNIT_METRIC;
-        _distMetric = settings.distanceUnits == System.UNIT_METRIC;
+        if (settings != null) {
+            if (settings has :paceUnits) {
+                _paceMetric = settings.paceUnits == System.UNIT_METRIC;
+            }
+            if (settings has :distanceUnits) {
+                _distMetric = settings.distanceUnits == System.UNIT_METRIC;
+            }
+        }
 
-        var timer = info.timerTime;
+        var timer = info has :timerTime ? info.timerTime : null;
         _timerMs = timer != null ? timer as Number : 0;
-        var dist = info.elapsedDistance;
+        var dist = info has :elapsedDistance ? info.elapsedDistance : null;
         _distanceM = dist != null ? dist as Float : 0.0;
 
-        if (info.timerState == Activity.TIMER_STATE_ON) {
-            var speed = info.currentSpeed;
+        var stateOn = info has :timerState && info.timerState == Activity.TIMER_STATE_ON;
+        if (stateOn) {
+            var speed = info has :currentSpeed ? info.currentSpeed : null;
             var smoothed = _smoother.update(speed != null ? speed as Float : null,
                 timer != null ? timer as Number : null);
             _paceSec = smoothed != null ? RunFormat.paceSeconds(smoothed as Float, _paceMetric) : null;
@@ -53,9 +65,9 @@ class BigDigitsRunField extends WatchUi.DataField {
             _paceSec = null;
         }
 
-        var hr = info.currentHeartRate;
+        var hr = info has :currentHeartRate ? info.currentHeartRate : null;
         _hr = hr != null ? hr as Number : null;
-        var cad = info.currentCadence;
+        var cad = info has :currentCadence ? info.currentCadence : null;
         _cad = cad != null ? cad as Number : null;
     }
 
